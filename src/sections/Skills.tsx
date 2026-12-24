@@ -1,8 +1,15 @@
 
 import { useState } from "react";
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 import type { CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import { VscVscode } from "react-icons/vsc";
+
 import {
   FaCode,
   FaServer,
@@ -20,6 +27,7 @@ import {
   FaChevronLeft,
   FaExternalLinkAlt,
 } from "react-icons/fa";
+
 import {
   SiTypescript,
   SiTailwindcss,
@@ -56,8 +64,7 @@ const skillCategories: SkillCategory[] = [
         name: "HTML",
         icon: FaHtml5,
         description: "The foundation for structuring web content.",
-        usage:
-          "I use HTML to build semantic and accessible page structures.",
+        usage: "I use HTML to build semantic and accessible page structures.",
       },
       {
         name: "CSS",
@@ -196,9 +203,20 @@ const skillCategories: SkillCategory[] = [
   },
 ];
 
+const springTransition = {
+  type: "spring" as const,
+  stiffness: 260,
+  damping: 30,
+};
+
 export default function Skills() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  const visibleCategories = activeCategory
+    ? skillCategories.filter((category) => category.id === activeCategory)
+    : skillCategories;
 
   const handleCategoryClick = (id: string) => {
     setSelectedSkill(null);
@@ -212,148 +230,242 @@ export default function Skills() {
 
   return (
     <section className="skills section" id="skills">
-      <div
-        className={`skills-grid ${activeCategory ? "is-expanded" : ""}`}
-      >
-        {skillCategories.map((category) => {
-          const CategoryIcon = category.icon;
-          const isActive = activeCategory === category.id;
-          const isHidden =
-            activeCategory !== null && !isActive;
+      <LayoutGroup>
+        <motion.div
+          layout
+          className={`skills-grid ${activeCategory ? "is-expanded" : ""}`}
+          transition={shouldReduceMotion ? { duration: 0 } : springTransition}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visibleCategories.map((category) => {
+              const CategoryIcon = category.icon;
+              const isActive = activeCategory === category.id;
 
-          return (
-            <article
-              key={category.id}
-              className={`skill-card ${
-                isActive ? "is-active" : ""
-              } ${isHidden ? "is-hidden" : ""}`}
-            >
-              <button
-                type="button"
-                className="skill-card-header"
-                onClick={() => handleCategoryClick(category.id)}
-                aria-expanded={isActive}
-              >
-                <div className="skill-card-top">
-                  <span>{category.number}</span>
-                  <CategoryIcon className="skill-category-icon" />
-                </div>
-
-                <div className="skill-card-title">
-                  <h3>{category.title}</h3>
-                  <p>{category.description}</p>
-                </div>
-
-                <span className="skill-card-action">
-                  {isActive ? (
-                    <FaChevronLeft />
-                  ) : (
-                    <FaExternalLinkAlt />
-                  )}
-                </span>
-              </button>
-
-              {isActive && (
-                <div className="skill-content">
-                  <div className="skill-content-heading">
-                    <div>
-                      <span className="section-label">
-                        TECHNOLOGY STACK
-                      </span>
-
-                      <h4>What I use.</h4>
+              return (
+                <motion.article
+                  key={category.id}
+                  layout
+                  layoutId={`skill-card-${category.id}`}
+                  className={`skill-card ${isActive ? "is-active" : ""}`}
+                  initial={
+                    shouldReduceMotion
+                      ? false
+                      : { opacity: 0, scale: 0.94 }
+                  }
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={
+                    shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 0.94 }
+                  }
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : springTransition
+                  }
+                >
+                  <motion.button
+                    layout="position"
+                    type="button"
+                    className="skill-card-header"
+                    onClick={() => handleCategoryClick(category.id)}
+                    aria-expanded={isActive}
+                    aria-controls={`skill-content-${category.id}`}
+                  >
+                    <div className="skill-card-top">
+                      <span>{category.number}</span>
+                      <CategoryIcon className="skill-category-icon" />
                     </div>
 
-                    <button
-                      type="button"
-                      className="skill-back-button"
-                      onClick={handleBack}
+                    <div className="skill-card-title">
+                      <h3>{category.title}</h3>
+                      <p>{category.description}</p>
+                    </div>
+
+                    <motion.span
+                      className="skill-card-action"
+                      animate={{
+                        rotate: isActive ? 180 : 0,
+                      }}
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { duration: 0.3 }
+                      }
                     >
-                      <FaChevronLeft />
-                      <span>All Skills</span>
-                    </button>
-                  </div>
+                      {isActive ? <FaChevronLeft /> : <FaExternalLinkAlt />}
+                    </motion.span>
+                  </motion.button>
 
-                  <div className="skill-items">
-                    {category.skills.map((skill, index) => {
-                      const SkillIcon = skill.icon;
-                      const isSelected =
-                        selectedSkill === skill.name;
+                  <AnimatePresence initial={false}>
+                    {isActive && (
+                      <motion.div
+                        id={`skill-content-${category.id}`}
+                        key="skill-content"
+                        className="skill-content"
+                        initial={
+                          shouldReduceMotion
+                            ? { opacity: 1 }
+                            : { opacity: 0, height: 0, y: 12 }
+                        }
+                        animate={{
+                          opacity: 1,
+                          height: "auto",
+                          y: 0,
+                        }}
+                        exit={
+                          shouldReduceMotion
+                            ? { opacity: 0 }
+                            : { opacity: 0, height: 0, y: 8 }
+                        }
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : {
+                                height: {
+                                  type: "spring",
+                                  stiffness: 240,
+                                  damping: 28,
+                                },
+                                opacity: { duration: 0.2 },
+                                y: { duration: 0.25 },
+                              }
+                        }
+                      >
+                        <div className="skill-content-heading">
+                          <div>
+                            <span className="section-label">
+                              TECHNOLOGY STACK
+                            </span>
+                            <h4>What I use.</h4>
+                          </div>
 
-                      return (
-                        <button
-                          type="button"
-                          key={skill.name}
-                          className={`skill-item ${
-                            isSelected ? "is-selected" : ""
-                          }`}
-                          style={
-                            {
-                              "--skill-index": index,
-                            } as CSSProperties
-                          }
-                          onClick={() =>
-                            setSelectedSkill((current) =>
-                              current === skill.name
-                                ? null
-                                : skill.name
-                            )
-                          }
-                          aria-pressed={isSelected}
-                        >
-                          <SkillIcon className="skill-logo" />
+                          <button
+                            type="button"
+                            className="skill-back-button"
+                            onClick={handleBack}
+                          >
+                            <FaChevronLeft />
+                            <span>All Skills</span>
+                          </button>
+                        </div>
 
-                          <span className="skill-name">
-                            {skill.name}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                        <div className="skill-items">
+                          {category.skills.map((skill, index) => {
+                            const SkillIcon = skill.icon;
+                            const isSelected = selectedSkill === skill.name;
 
-                  {selectedSkill && (
-                    <div className="skill-detail">
-                      {category.skills
-                        .filter(
-                          (skill) => skill.name === selectedSkill
-                        )
-                        .map((skill) => {
-                          const DetailIcon = skill.icon;
+                            return (
+                              <motion.button
+                                layout
+                                type="button"
+                                key={skill.name}
+                                className={`skill-item ${
+                                  isSelected ? "is-selected" : ""
+                                }`}
+                                style={
+                                  {
+                                    "--skill-index": index,
+                                  } as CSSProperties
+                                }
+                                onClick={() =>
+                                  setSelectedSkill((current) =>
+                                    current === skill.name ? null : skill.name
+                                  )
+                                }
+                                aria-pressed={isSelected}
+                                initial={
+                                  shouldReduceMotion
+                                    ? false
+                                    : { opacity: 0, y: 12 }
+                                }
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={
+                                  shouldReduceMotion
+                                    ? { duration: 0 }
+                                    : {
+                                        delay: index * 0.045,
+                                        duration: 0.3,
+                                      }
+                                }
+                              >
+                                <SkillIcon className="skill-logo" />
+                                <span className="skill-name">
+                                  {skill.name}
+                                </span>
+                              </motion.button>
+                            );
+                          })}
+                        </div>
 
-                          return (
-                            <div
-                              className="skill-detail-content"
-                              key={skill.name}
-                            >
-                              <div className="skill-detail-heading">
-                                <DetailIcon className="skill-detail-icon" />
+                        <AnimatePresence mode="wait" initial={false}>
+                          {selectedSkill &&
+                            (() => {
+                              const skill = category.skills.find(
+                                (item) => item.name === selectedSkill
+                              );
 
-                                <div>
-                                  <span className="section-label">
-                                    SELECTED TECHNOLOGY
-                                  </span>
+                              if (!skill) return null;
 
-                                  <h4>{skill.name}</h4>
-                                </div>
-                              </div>
+                              const DetailIcon = skill.icon;
 
-                              <p>{skill.description}</p>
+                              return (
+                                <motion.div
+                                  key={skill.name}
+                                  className="skill-detail"
+                                  initial={
+                                    shouldReduceMotion
+                                      ? { opacity: 0 }
+                                      : { opacity: 0, y: 12, scale: 0.98 }
+                                  }
+                                  animate={{
+                                    opacity: 1,
+                                    y: 0,
+                                    scale: 1,
+                                  }}
+                                  exit={
+                                    shouldReduceMotion
+                                      ? { opacity: 0 }
+                                      : { opacity: 0, y: -8, scale: 0.98 }
+                                  }
+                                  transition={
+                                    shouldReduceMotion
+                                      ? { duration: 0 }
+                                      : { duration: 0.25 }
+                                  }
+                                >
+                                  <div className="skill-detail-content">
+                                    <div className="skill-detail-heading">
+                                      <DetailIcon className="skill-detail-icon" />
 
-                              <div className="skill-detail-usage">
-                                <span>HOW I USE IT</span>
-                                <p>{skill.usage}</p>
-                              </div>
-                            </div>
-                          );
-                        })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </article>
-          );
-        })}
-      </div>
+                                      <div>
+                                        <span className="section-label">
+                                          SELECTED TECHNOLOGY
+                                        </span>
+                                        <h4>{skill.name}</h4>
+                                      </div>
+                                    </div>
+
+                                    <p>{skill.description}</p>
+
+                                    <div className="skill-detail-usage">
+                                      <span>HOW I USE IT</span>
+                                      <p>{skill.usage}</p>
+                                    </div>
+                                  </div>
+                                </motion.div>
+                              );
+                            })()}
+                        </AnimatePresence>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
+        </motion.div>
+      </LayoutGroup>
     </section>
   );
 }

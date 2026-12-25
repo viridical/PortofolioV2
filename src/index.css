@@ -141,18 +141,30 @@ main section,
   transform: rotate(45deg);
 }
 
+/* =================================
+   NAV LINKS + STRETCHY UNDERLINE
+================================= */
+
 .navbar.galaxy-navbar .nav-links {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 23px;
+
+  isolation: isolate;
+  overflow: visible;
 }
 
 .navbar.galaxy-navbar .nav-links a {
   position: relative;
+  z-index: 2;
+
   color: #999;
   font-size: 12px;
   font-weight: 500;
+  text-decoration: none;
+
   transition: color 0.25s ease;
 }
 
@@ -161,14 +173,32 @@ main section,
   color: #fff;
 }
 
-.navbar.galaxy-navbar .nav-links a.active::after {
-  content: "";
-  display: block;
-  width: 100%;
+.navbar.galaxy-navbar .nav-active-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -7px;
+
+  width: 0;
   height: 2px;
-  margin-top: 5px;
+
   background: #2563EB;
+  border-radius: 20px;
+
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+
+  transform: translateX(0) scaleX(1);
+  transform-origin: left center;
+
+  transition: width 650ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  will-change: transform, width;
 }
+
+/* =================================
+   NAVBAR ACTIONS
+================================= */
 
 .navbar-actions {
   display: flex;
@@ -570,6 +600,10 @@ main section,
   grid-template-columns: 320px minmax(0, 1fr);
   gap: 40px;
   align-items: stretch;
+}
+
+.about-block p {
+  text-align: justify;
 }
 
 /* PHOTO */
@@ -1982,6 +2016,10 @@ main section,
   object-fit: cover;
 }
 
+/* =================================
+   DETAIL SECTION
+================================= */
+
 .detail-section {
   display: grid;
   grid-template-columns: 1fr 1.3fr;
@@ -2501,6 +2539,10 @@ main section,
   font-size: 9px;
   letter-spacing: 3px;
 }
+
+/* =================================
+   KEYFRAME ANIMATIONS
+================================= */
 
 @keyframes orbitRotate {
   from {
@@ -3112,13 +3154,15 @@ main section,
     border-radius: 12px;
   }
 
-  .navbar.galaxy-navbar .nav-links a.active::after {
-    display: none;
-  }
-
   .navbar.galaxy-navbar .nav-links a:hover,
   .navbar.galaxy-navbar .nav-links a.active {
     background: rgba(37, 99, 235, 0.12);
+  }
+
+  /* Underline tidak dipakai pada menu vertikal */
+
+  .navbar.galaxy-navbar .nav-active-indicator {
+    display: none;
   }
 
   /* Hero */
@@ -3573,6 +3617,28 @@ main section,
 }
 
 /* =================================
+   LIGHT MODE MOBILE NAVBAR
+================================= */
+
+@media (max-width: 768px) {
+  :root[data-theme="light"] .navbar.galaxy-navbar .nav-links {
+    background: rgba(255, 255, 255, 0.97);
+    border-color: #dedede;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  :root[data-theme="light"] .navbar.galaxy-navbar .nav-links a {
+    color: #777;
+  }
+
+  :root[data-theme="light"] .navbar.galaxy-navbar .nav-links a:hover,
+  :root[data-theme="light"] .navbar.galaxy-navbar .nav-links a.active {
+    color: #171717;
+    background: rgba(37, 99, 235, 0.08);
+  }
+}
+
+/* =================================
    ACCESSIBILITY
 ================================= */
 
@@ -3608,5 +3674,92 @@ main section,
   .skill-chevron,
   .skill-logo {
     transition: none;
+  }
+
+  .nav-active-indicator {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =================================
+   CIRCULAR THEME TRANSITION
+================================= */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: circularThemeReveal 1000ms
+    cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: clip-path;
+}
+
+@keyframes circularThemeReveal {
+  from {
+    clip-path: circle(
+      0 at var(--theme-x, 50%) var(--theme-y, 50%)
+    );
+  }
+
+  to {
+    clip-path: circle(
+      150vmax at var(--theme-x, 50%) var(--theme-y, 50%)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* =================================
+   SECTION NAVIGATION ANIMATION
+================================= */
+
+html {
+  scroll-behavior: smooth;
+}
+
+section {
+  scroll-margin-top: 100px;
+}
+
+@keyframes sectionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+section.section-reveal {
+  animation: sectionReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  section.section-reveal {
+    animation: none;
   }
 }

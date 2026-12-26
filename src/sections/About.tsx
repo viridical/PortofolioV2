@@ -84,10 +84,12 @@ function ScrambleText({ text }: { text: string }) {
 export default function About() {
   return (
     <section id="about" className="about section">
-      <div className="about-content reveal">
-        <div className="about-photo">
+      <div className="about-content">
+        <div className="about-photo profile-card">
           <img src="/Viridical.jpeg" alt="Viridical" />
-          <span>LLUXIESC</span>
+          <div className="profile-card-caption">
+            <span className="profile-card-kicker">LLUXIESC</span>
+          </div>
         </div>
 
         <div className="about-details">

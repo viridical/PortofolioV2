@@ -65,13 +65,12 @@ export default function Hero() {
           <span className="hero-greeting">Hello!</span>
 
           <span className="hero-typing-line">
-            I'm{" "}
-            <span className="hero-typing-word">
+            <span className="hero-im">I'm</span>
+              <span className="hero-typing-word">
               {displayedText}
               <span className="hero-typing-cursor" aria-hidden="true" />
             </span>
           </span>
-
           <span className="hero-developer">Developer</span>
         </h1>
 

@@ -1,4 +1,6 @@
 import { GraduationCap, BriefcaseBusiness } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { useRef } from "react";
 
 const experiences = [
   {
@@ -64,31 +66,48 @@ const experiences = [
 ];
 
 export default function Experience() {
+  const listRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: listRef,
+    offset: ["start 72%", "end 70%"],
+  });
+  const lineProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 28,
+    mass: 0.8,
+  });
+
   return (
     <section id="experience" className="experience section">
-      <div className="experience-list">
-        {experiences.map((item) => {
+      <div className="experience-list" ref={listRef}>
+        <motion.div
+          className="experience-timeline-line"
+          aria-hidden="true"
+          style={{ scaleY: shouldReduceMotion ? 1 : lineProgress }}
+        />
+        {experiences.map((item, index) => {
           const Icon = item.icon;
+          const side = index % 2 === 0 ? "is-left" : "is-right";
 
           return (
-            <article className="experience-item reveal" key={item.number}>
+            <article className={`experience-item ${side}`} key={item.number}>
               <div className="experience-number">
                 {item.number}
               </div>
 
               <div className="experience-main">
                 <div className="experience-meta">
-                  <span>{item.type}</span>
+                  <span className="experience-type">
+                    <Icon className="experience-icon" size={15} strokeWidth={1.5} />
+                    {item.type}
+                  </span>
                   <span>{item.period}</span>
                 </div>
 
                 <h3>{item.title}</h3>
                 <h4>{item.organization}</h4>
                 <p>{item.description}</p>
-              </div>
-
-              <div className="experience-icon">
-                <Icon size={22} strokeWidth={1.4} />
               </div>
             </article>
           );

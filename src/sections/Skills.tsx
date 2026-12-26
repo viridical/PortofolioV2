@@ -6,7 +6,6 @@ import {
   motion,
   useReducedMotion,
 } from "framer-motion";
-import type { CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import { VscVscode } from "react-icons/vsc";
 
@@ -205,8 +204,9 @@ const skillCategories: SkillCategory[] = [
 
 const springTransition = {
   type: "spring" as const,
-  stiffness: 260,
-  damping: 30,
+  stiffness: 190,
+  damping: 28,
+  mass: 0.9,
 };
 
 export default function Skills() {
@@ -363,11 +363,6 @@ export default function Skills() {
                                 className={`skill-item ${
                                   isSelected ? "is-selected" : ""
                                 }`}
-                                style={
-                                  {
-                                    "--skill-index": index,
-                                  } as CSSProperties
-                                }
                                 onClick={() =>
                                   setSelectedSkill((current) =>
                                     current === skill.name ? null : skill.name
@@ -384,8 +379,9 @@ export default function Skills() {
                                   shouldReduceMotion
                                     ? { duration: 0 }
                                     : {
-                                        delay: index * 0.045,
-                                        duration: 0.3,
+                                        delay: index * 0.04,
+                                        duration: 0.38,
+                                        ease: [0.22, 1, 0.36, 1],
                                       }
                                 }
                               >
@@ -431,7 +427,10 @@ export default function Skills() {
                                   transition={
                                     shouldReduceMotion
                                       ? { duration: 0 }
-                                      : { duration: 0.25 }
+                                      : {
+                                          duration: 0.32,
+                                          ease: [0.22, 1, 0.36, 1],
+                                        }
                                   }
                                 >
                                   <div className="skill-detail-content">

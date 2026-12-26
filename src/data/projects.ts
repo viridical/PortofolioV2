@@ -12,7 +12,7 @@ export const projects = [
       "/projects/BalikBarang/History.png",
       "/projects/BalikBarang/Subscription.png",
       "/projects/BalikBarang/Compare.png",
-      "/projects/BalikBarang/Compare.png",
+      "/projects/BalikBarang/Compare2.png",
     ],
     description:
       "A rental management application featuring item condition tracking, before-and-after image comparison, AI-powered damage detection, and PDF reporting.",
@@ -41,8 +41,8 @@ export const projects = [
       "/projects/POSCafe/Cashier.png",
       "/projects/POSCafe/Product.png",
       "/projects/POSCafe/Category.png",
-      "/projects/POSCafe/Transaction.png",
       "/projects/POSCafe/Staff.png",
+      "/projects/POSCafe/Transaction.png",
       "/projects/POSCafe/Report.png",
      ],
     description:
